@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Age Calculator 10.0 - Enterprise Edition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#141e30);
+background-size:400% 400%;
+animation:gradient 12s ease infinite;
+color:white;
+overflow:hidden;
+transition:0.5s;
+}
+
+body.light{
+background:linear-gradient(-45deg,#ffffff,#e3f2fd,#f1f8ff,#f5f7fa);
+color:#000;
+}
+
+.container{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(30px);
+padding:30px;
+border-radius:25px;
+width:420px;
+text-align:center;
+box-shadow:0 25px 90px rgba(0,0,0,0.8);
+animation:fadeIn 1s ease;
+}
+
+h1{font-size:22px}
+.logo{
+font-size:12px;
+margin-bottom:10px;
+color:#00ffff;
+animation:glow 2s infinite alternate;
+}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:12px;
+font-size:14px;
+}
+
+button{
+background:linear-gradient(45deg,#00ffff,#00ff99);
+color:#000;
+font-weight:700;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.07);
+box-shadow:0 0 25px #00ffff;
+}
+
+.result{margin-top:15px;font-size:13px;line-height:1.6}
+
+.toggle{
+margin-top:10px;
+font-size:12px;
+cursor:pointer;
+text-decoration:underline;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+svg{
+width:130px;
+height:130px;
+margin:15px auto;
+transform:rotate(-90deg);
+}
+
+circle{
+fill:none;
+stroke-width:10;
+stroke-linecap:round;
+}
+
+.bg{stroke:#ffffff30;}
+.progress{
+stroke:#00ffff;
+stroke-dasharray:377;
+stroke-dashoffset:377;
+transition:1s ease;
+}
+
+.percentText{
+position:relative;
+top:-95px;
+font-size:14px;
+font-weight:600;
+}
+
+@keyframes gradient{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes glow{
+from{text-shadow:0 0 5px #00ffff;}
+to{text-shadow:0 0 25px #00ffff;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+<h1>Age Calculator 10.0</h1>
+<div class="logo">⚡ Nagmani Developer Enterprise ⚡</div>
+
+<select id="profileSelect" onchange="loadProfile()"></select>
+
+<input type="text" id="username" placeholder="Enter Name">
+<input type="date" id="dob">
+
+<button onclick="saveProfile()">Save Profile</button>
+<button onclick="calculateAge()">Calculate Age</button>
+<button onclick="downloadReport()">Download Report</button>
+
+<svg>
+<circle class="bg" cx="65" cy="65" r="60"/>
+<circle class="progress" id="progressCircle" cx="65" cy="65" r="60"/>
+</svg>
+<div class="percentText" id="percentText">0%</div>
+
+<div class="result" id="result"></div>
+<div id="countdown"></div>
+
+<div class="toggle" onclick="toggleMode()">Toggle Dark / Light Mode</div>
+</div>
+
+<script>
+
+// Dark Mode
+function toggleMode(){
+document.body.classList.toggle("light");
+}
+
+// Multi Profile Save
+function saveProfile(){
+let name=document.getElementById("username").value;
+let dob=document.getElementById("dob").value;
+if(!name || !dob){alert("Fill all fields");return;}
+
+let profiles=JSON.parse(localStorage.getItem("profiles")||"[]");
+profiles.push({name,dob});
+localStorage.setItem("profiles",JSON.stringify(profiles));
+loadProfiles();
+alert("Profile Saved");
+}
+
+function loadProfiles(){
+let select=document.getElementById("profileSelect");
+select.innerHTML="<option>Select Profile</option>";
+let profiles=JSON.parse(localStorage.getItem("profiles")||"[]");
+profiles.forEach((p,i)=>{
+select.innerHTML+=`<option value="${i}">${p.name}</option>`;
+});
+}
+loadProfiles();
+
+function loadProfile(){
+let profiles=JSON.parse(localStorage.getItem("profiles")||"[]");
+let index=document.getElementById("profileSelect").value;
+if(profiles[index]){
+document.getElementById("username").value=profiles[index].name;
+document.getElementById("dob").value=profiles[index].dob;
+}
+}
+
+// Age Calculation
+let countdownInterval;
+
+function calculateAge(){
+let name=username.value;
+let dobInput=dob.value;
+if(!dobInput)return alert("Select DOB");
+
+let dobDate=new Date(dobInput);
+
+clearInterval(countdownInterval);
+
+countdownInterval=setInterval(()=>{
+let now=new Date();
+let diff=now-dobDate;
+
+let years=Math.floor(diff/(1000*60*60*24*365.25));
+let months=Math.floor((diff/(1000*60*60*24*30))%12);
+let days=Math.floor((diff/(1000*60*60*24))%30);
+let hours=Math.floor((diff/(1000*60*60))%24);
+let minutes=Math.floor((diff/(1000*60))%60);
+let seconds=Math.floor((diff/1000)%60);
+
+result.innerHTML=`
+<b>${name}</b><br>
+${years}Y ${months}M ${days}D<br>
+${hours}H ${minutes}M ${seconds}S
+`;
+
+},1000);
+
+// Birthday Countdown
+let nextBirthday=new Date(new Date().getFullYear(),dobDate.getMonth(),dobDate.getDate());
+if(nextBirthday<new Date())nextBirthday.setFullYear(nextBirthday.getFullYear()+1);
+
+setInterval(()=>{
+let diff=nextBirthday-new Date();
+let d=Math.floor(diff/(1000*60*60*24));
+percentText.innerHTML=Math.floor((365-d)/365*100)+"%";
+},1000);
+}
+
+// Download Report
+function downloadReport(){
+let content=result.innerText;
+let blob=new Blob([content],{type:"text/plain"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="Age_Report.txt";
+a.click();
+}
+
+// Particle Background
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<100;i++){
+particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2,d:Math.random()*1});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="rgba(0,255,255,0.4)";
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+p.y+=p.d;
+if(p.y>canvas.height)p.y=0;
+});
+}
+
+setInterval(draw,30);
+
+</script>
+
+</body>
+</html>
